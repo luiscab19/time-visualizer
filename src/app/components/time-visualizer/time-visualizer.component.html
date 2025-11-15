@@ -1,0 +1,57 @@
+<div class="time-visualizer-container">
+  <header class="header">
+    <h1>Visualizador de Tiempo</h1>
+    <div class="user-section">
+      <span class="welcome-text">Bienvenido, {{ getCurrentUser() }}</span>
+      <button (click)="logout()" class="logout-btn">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="control-group">
+      <label for="visualizer-select">Visualizador:</label>
+      <select id="visualizer-select" 
+              [(ngModel)]="selectedVisualizer" 
+              class="form-control">
+        <option *ngFor="let vis of visualizers" [value]="vis.value">{{ vis.label }}</option>
+      </select>
+    </div>
+
+    <div class="slider-controls">
+      <div class="control-group">
+        <label for="seconds-slider" class="slider-label">
+          Ajuste (Segundos): <span class="slider-value">{{ timeOffsetSeconds }} s</span>
+        </label>
+        <input type="range"
+               id="seconds-slider"
+               min="-3600"
+               max="3600"
+               step="1"
+               [value]="timeOffsetSeconds"
+               (input)="onSecondsChange($any($event.target).valueAsNumber)"
+               class="slider">
+      </div>
+
+      <div class="control-group">
+        <label for="hours-input" class="slider-label">
+          Ajuste (Horas): <span class="slider-value">{{ timeOffsetHours }} h</span>
+        </label>
+        <input type="range"
+               id="hours-input"
+               min="-12"
+               max="12"
+               step="0.25"
+               [value]="timeOffsetHours"
+               (input)="onHoursChange($any($event.target).valueAsNumber)"
+               class="slider">
+      </div>
+    </div>
+  </div>
+
+  <div class="visualizer-container">
+    <app-time-display 
+      [time]="currentTime" 
+      [visualizerType]="selectedVisualizer">
+    </app-time-display>
+  </div>
+</div>

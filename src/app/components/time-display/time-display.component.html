@@ -1,0 +1,447 @@
+<div class="time-display" [ngSwitch]="visualizerType">
+  
+  <!-- 1. Digital Original -->
+  <div *ngSwitchCase="'original'" class="visualizer original">
+    <div class="original-time">{{ getDigitalTime() }}</div>
+  </div>
+
+  <!-- 2. Barras de Progreso -->
+  <div *ngSwitchCase="'progress'" class="visualizer progress">
+    <div class="progress-section">
+      <span class="label">Horas ({{ time.getHours() }}/23)</span>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progress.hours"></div>
+      </div>
+    </div>
+    <div class="progress-section">
+      <span class="label">Minutos ({{ time.getMinutes() }}/59)</span>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progress.minutes"></div>
+      </div>
+    </div>
+    <div class="progress-section">
+      <span class="label">Segundos ({{ time.getSeconds() }}/59)</span>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progress.seconds"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Color Hexadecimal -->
+  <div *ngSwitchCase="'hexcolor'" class="visualizer hexcolor">
+    <div class="color-display" [style.background]="getHexColor()"></div>
+    <div class="hex-code">{{ getHexColor() }}</div>
+    <div class="time-breakdown">
+      <div class="breakdown-item">
+        <span class="breakdown-label">H:</span>
+        <span class="breakdown-value">{{ time.getHours().toString(16).padStart(2, '0').toUpperCase() }}</span>
+      </div>
+      <div class="breakdown-item">
+        <span class="breakdown-label">M:</span>
+        <span class="breakdown-value">{{ time.getMinutes().toString(16).padStart(2, '0').toUpperCase() }}</span>
+      </div>
+      <div class="breakdown-item">
+        <span class="breakdown-label">S:</span>
+        <span class="breakdown-value">{{ time.getSeconds().toString(16).padStart(2, '0').toUpperCase() }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Matriz Binaria -->
+  <div *ngSwitchCase="'matrix'" class="visualizer matrix">
+    <div class="matrix-section" *ngFor="let row of getBinaryMatrix(); let i = index">
+      <div class="matrix-label">{{ matrixLabels[i] }}</div>
+      <div class="matrix-bits">
+        <span *ngFor="let bit of row; let j = index" class="bit" [class.active]="bit === '1'">{{ bit }}</span>
+      </div>
+      <div class="matrix-decimal">{{ matrixValues[i] }}</div>
+    </div>
+  </div>
+
+  <!-- 5. Sistema Solar -->
+  <div *ngSwitchCase="'solar'" class="visualizer solar">
+    <svg width="360" height="360" viewBox="-180 -180 360 360" role="img" aria-label="Sistema solar representando la hora actual">
+      <defs>
+        <radialGradient id="sun-glow">
+          <stop offset="0%" stop-color="#ffcc00" />
+          <stop offset="100%" stop-color="#ff6b00" stop-opacity="0.3" />
+        </radialGradient>
+      </defs>
+      
+      <!-- órbitas -->
+      <g stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="none">
+        <circle *ngFor="let p of solarPlanets" [attr.r]="p.orbit"></circle>
+      </g>
+      
+      <!-- sol -->
+      <circle cx="0" cy="0" r="15" fill="url(#sun-glow)" />
+      <circle cx="0" cy="0" r="8" fill="#ffcc00" />
+      
+      <!-- planetas -->
+      <g *ngFor="let p of solarPlanets">
+        <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.r" [attr.fill]="p.color" 
+                stroke="rgba(255,255,255,0.2)" stroke-width="1">
+        </circle>
+        <text [attr.x]="p.x + p.r + 8" [attr.y]="p.y + 4" font-size="10" fill="var(--text)">
+          {{ p.label }}: {{ p.value }}
+        </text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 6. 3 Plantas -->
+  <div *ngSwitchCase="'plants'" class="visualizer plants">
+    <div class="plants-container">
+      <div class="plant" *ngFor="let plant of plants; let i = index">
+        <div class="plant-label">{{ plant.label }}</div>
+        <div class="plant-visual">
+          <div class="plant-pot"></div>
+          <div class="plant-stem" [style.height.px]="plant.stemHeight"></div>
+          <div class="plant-leaves">
+            <div class="leaf" *ngFor="let leaf of plant.leaves" 
+                 [style.transform]="'rotate(' + leaf.rotation + 'deg)'"
+                 [class.visible]="leaf.visible">
+            </div>
+          </div>
+        </div>
+        <div class="plant-value">{{ plant.value }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Reloj de Texto -->
+  <div *ngSwitchCase="'textclock'" class="visualizer textclock">
+    <div class="text-clock-container">
+      <div class="text-time">{{ textTime }}</div>
+      <div class="text-digital">
+        <div class="digital-time">{{ getDigitalTime() }}</div>
+        <div class="current-date">{{ getCurrentDate() }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Reloj Espiral Infinita -->
+  <div *ngSwitchCase="'spiral'" class="visualizer spiral">
+    <div class="spiral-container">
+      <svg width="600" height="600" viewBox="-300 -300 600 600" class="spiral-svg">
+        <defs>
+          <linearGradient id="spiral-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3b82f6" />
+            <stop offset="33%" stop-color="#10b981" />
+            <stop offset="66%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#ef4444" />
+          </linearGradient>
+          
+          <radialGradient id="hour-glow">
+            <stop offset="0%" stop-color="#3b82f6" />
+            <stop offset="70%" stop-color="#1d4ed8" />
+            <stop offset="100%" stop-color="#1e40af" />
+          </radialGradient>
+          
+          <radialGradient id="minute-glow">
+            <stop offset="0%" stop-color="#10b981" />
+            <stop offset="70%" stop-color="#059669" />
+            <stop offset="100%" stop-color="#047857" />
+          </radialGradient>
+          
+          <radialGradient id="second-glow">
+            <stop offset="0%" stop-color="#ef4444" />
+            <stop offset="70%" stop-color="#dc2626" />
+            <stop offset="100%" stop-color="#b91c1c" />
+          </radialGradient>
+          
+          <filter id="glow-effect">
+            <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+            <feMerge> 
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          
+          <filter id="pulse-effect">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="pulse"/>
+          </filter>
+        </defs>
+        
+        <!-- Fondo de la espiral con efecto de profundidad -->
+        <circle cx="0" cy="0" r="280" fill="url(#spiral-gradient)" opacity="0.03" />
+        
+        <!-- Líneas guía para las secciones con efecto 3D -->
+        <g class="spiral-sections">
+          <circle cx="0" cy="0" r="80" fill="none" stroke="rgba(59, 130, 246, 0.3)" stroke-width="2" stroke-dasharray="8 4" />
+          <circle cx="0" cy="0" r="160" fill="none" stroke="rgba(16, 185, 129, 0.3)" stroke-width="2" stroke-dasharray="8 4" />
+          <circle cx="0" cy="0" r="240" fill="none" stroke="rgba(239, 68, 68, 0.3)" stroke-width="2" stroke-dasharray="8 4" />
+        </g>
+
+        <!-- Espiral principal con efecto de brillo -->
+        <path [attr.d]="getSpiralPath()" class="spiral-path" filter="url(#glow-effect)" />
+        
+        <!-- Puntos de referencia horarios -->
+        <g class="time-reference">
+          <circle *ngFor="let point of spiralData.timePoints" 
+                  [attr.cx]="point.x" [attr.cy]="point.y" 
+                  r="3" fill="rgba(255,255,255,0.6)" />
+          <text *ngFor="let point of spiralData.timePoints; let i = index"
+                [attr.x]="point.x + 15" [attr.y]="point.y + 5"
+                font-size="10" fill="rgba(255,255,255,0.7)" font-weight="500">
+            {{ point.hour }}h
+          </text>
+        </g>
+
+        <!-- Marcadores visuales mejorados con efectos 3D -->
+        <g class="markers">
+          <!-- Marcador de horas - sección interna -->
+          <g class="marker-group hour-marker">
+            <circle [attr.cx]="spiralData.hourMarker?.x" 
+                    [attr.cy]="spiralData.hourMarker?.y" 
+                    r="20" 
+                    fill="url(#hour-glow)"
+                    class="marker-outer" />
+            <circle [attr.cx]="spiralData.hourMarker?.x" 
+                    [attr.cy]="spiralData.hourMarker?.y" 
+                    r="12" 
+                    fill="#3b82f6" 
+                    class="marker-core"
+                    filter="url(#pulse-effect)" />
+            <circle [attr.cx]="spiralData.hourMarker?.x" 
+                    [attr.cy]="spiralData.hourMarker?.y" 
+                    r="6" 
+                    fill="#ffffff" 
+                    class="marker-inner" />
+            <text [attr.x]="spiralData.hourMarker?.x + 25" 
+                  [attr.y]="spiralData.hourMarker?.y" 
+                  font-size="14" 
+                  fill="#3b82f6"
+                  font-weight="700"
+                  class="marker-label">
+              {{ time.getHours().toString().padStart(2, '0') }}h
+            </text>
+          </g>
+          
+          <!-- Marcador de minutos - sección media -->
+          <g class="marker-group minute-marker">
+            <circle [attr.cx]="spiralData.minuteMarker?.x" 
+                    [attr.cy]="spiralData.minuteMarker?.y" 
+                    r="16" 
+                    fill="url(#minute-glow)"
+                    class="marker-outer" />
+            <circle [attr.cx]="spiralData.minuteMarker?.x" 
+                    [attr.cy]="spiralData.minuteMarker?.y" 
+                    r="10" 
+                    fill="#10b981" 
+                    class="marker-core" />
+            <circle [attr.cx]="spiralData.minuteMarker?.x" 
+                    [attr.cy]="spiralData.minuteMarker?.y" 
+                    r="5" 
+                    fill="#ffffff" 
+                    class="marker-inner" />
+            <text [attr.x]="spiralData.minuteMarker?.x + 25" 
+                  [attr.y]="spiralData.minuteMarker?.y" 
+                  font-size="14" 
+                  fill="#10b981"
+                  font-weight="700"
+                  class="marker-label">
+              {{ time.getMinutes().toString().padStart(2, '0') }}m
+            </text>
+          </g>
+          
+          <!-- Marcador de segundos - sección externa con animación -->
+          <g class="marker-group second-marker">
+            <circle [attr.cx]="spiralData.secondMarker?.x" 
+                    [attr.cy]="spiralData.secondMarker?.y" 
+                    r="14" 
+                    fill="url(#second-glow)"
+                    class="marker-outer pulse" />
+            <circle [attr.cx]="spiralData.secondMarker?.x" 
+                    [attr.cy]="spiralData.secondMarker?.y" 
+                    r="8" 
+                    fill="#ef4444" 
+                    class="marker-core pulse" />
+            <circle [attr.cx]="spiralData.secondMarker?.x" 
+                    [attr.cy]="spiralData.secondMarker?.y" 
+                    r="4" 
+                    fill="#ffffff" 
+                    class="marker-inner pulse" />
+            <text [attr.x]="spiralData.secondMarker?.x + 25" 
+                  [attr.y]="spiralData.secondMarker?.y" 
+                  font-size="14" 
+                  fill="#ef4444"
+                  font-weight="700"
+                  class="marker-label pulse">
+              {{ time.getSeconds().toString().padStart(2, '0') }}s
+            </text>
+          </g>
+        </g>
+
+        <!-- Etiquetas de secciones con diseño mejorado -->
+        <g class="section-labels">
+          <text x="-220" y="-220" class="section-label hour-section" font-size="16" font-weight="800" fill="#3b82f6">
+            ⏰ HORAS
+          </text>
+          <text x="-180" y="200" class="section-label minute-section" font-size="16" font-weight="800" fill="#10b981">
+            ⏱️ MINUTOS
+          </text>
+          <text x="150" y="230" class="section-label second-section" font-size="16" font-weight="800" fill="#ef4444">
+            ⚡ SEGUNDOS
+          </text>
+        </g>
+
+        <!-- Líneas conectivas desde el centro -->
+        <g class="connector-lines">
+          <line x1="0" y1="0" 
+                [attr.x2]="spiralData.hourMarker?.x" 
+                [attr.y2]="spiralData.hourMarker?.y" 
+                stroke="rgba(59, 130, 246, 0.4)" 
+                stroke-width="1" 
+                stroke-dasharray="4 2" />
+          <line x1="0" y1="0" 
+                [attr.x2]="spiralData.minuteMarker?.x" 
+                [attr.y2]="spiralData.minuteMarker?.y" 
+                stroke="rgba(16, 185, 129, 0.4)" 
+                stroke-width="1" 
+                stroke-dasharray="4 2" />
+          <line x1="0" y1="0" 
+                [attr.x2]="spiralData.secondMarker?.x" 
+                [attr.y2]="spiralData.secondMarker?.y" 
+                stroke="rgba(239, 68, 68, 0.4)" 
+                stroke-width="1" 
+                stroke-dasharray="4 2" />
+        </g>
+      </svg>
+      
+      <div class="spiral-info">
+        <div class="spiral-time">{{ getDigitalTime() }}</div>
+        <div class="spiral-description">El tiempo fluye en espiral hacia el infinito</div>
+        <div class="spiral-stats">
+          <div class="stat">
+            <span class="stat-label">Vueltas:</span>
+            <span class="stat-value">{{ spiralData.spiralInfo?.turns || 4 }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Radio:</span>
+            <span class="stat-value">{{ (spiralData.spiralInfo?.maxRadius || 0).toFixed(0) }}px</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Reloj de Líneas de Metro -->
+  <div *ngSwitchCase="'metro'" class="visualizer metro">
+    <div class="metro-container">
+      <div class="metro-header">
+        <h3 class="metro-title">Sistema de Metro del Tiempo</h3>
+        <div class="metro-time">{{ getDigitalTime() }}</div>
+      </div>
+      
+      <div class="metro-lines">
+        <div class="metro-line" *ngFor="let line of metroData.lines; let i = index">
+          <div class="line-header">
+            <div class="line-info">
+              <div class="line-name" [style.color]="line.color">{{ line.name }}</div>
+              <div class="current-station">Estación Actual: <span class="station-number">{{ line.currentStation }}</span></div>
+            </div>
+            <div class="line-indicator" [style.background]="line.color"></div>
+          </div>
+          
+          <!-- Representación visual del metro -->
+          <div class="metro-visual">
+            <div class="track-container">
+              <!-- Estaciones representadas visualmente -->
+              <div class="stations">
+                <div class="station-marker" 
+                     *ngFor="let station of getStationMarkers(line.stations, 12)"
+                     [style.left.%]="station.position"
+                     [class.passed]="station.number <= line.currentStation"
+                     [class.current]="station.number === line.currentStation"
+                     [class.next]="station.number === line.nextStation">
+                  <div class="station-dot" [style.background]="line.color"></div>
+                  <div class="station-label">{{ station.number }}</div>
+                </div>
+              </div>
+              
+              <!-- Tren en movimiento -->
+              <div class="train" 
+                   [style.background]="line.color"
+                   [style.left.%]="line.progress">
+                <div class="train-windows">
+                  <div class="window"></div>
+                  <div class="window"></div>
+                  <div class="window"></div>
+                </div>
+              </div>
+              
+              <!-- Vías del metro -->
+              <div class="track" [style.background]="line.color + '40'"></div>
+            </div>
+          </div>
+          
+          <div class="line-progress">
+            <div class="progress-text">
+              Progreso: {{ line.currentStation }}/{{ line.stations - 1 }}
+            </div>
+            <div class="next-station">
+              Próxima estación: <strong>{{ line.nextStation }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Reloj de Bolitas -->
+  <div *ngSwitchCase="'balls'" class="visualizer balls">
+    <div class="balls-container">
+      <div class="balls-time">{{ getDigitalTime() }}</div>
+      
+      <div class="balls-boxes">
+        <div class="ball-box" *ngFor="let box of ballsData.boxes; let i = index">
+          <div class="box-header">
+            <div class="box-label">{{ box.label }}</div>
+            <div class="box-count">{{ box.current }}/{{ box.max }}</div>
+          </div>
+          
+          <div class="box-content" [style.border-color]="box.color">
+            <div class="balls-grid">
+              <div class="ball" 
+                   *ngFor="let ball of box.balls"
+                   [class.visible]="ball.visible"
+                   [class.next]="ball.index === box.next"
+                   [style.background]="ball.color"
+                   [class.small]="ball.size === 'small'"
+                   [class.medium]="ball.size === 'medium'"
+                   [class.large]="ball.size === 'large'">
+              </div>
+            </div>
+          </div>
+          
+          <div class="box-next">
+            Próxima: <strong>{{ box.next }}</strong>
+          </div>
+        </div>
+      </div>
+      
+      <div class="balls-explanation">
+        <div class="explanation-item">
+          <div class="color-dot" style="background: #ef4444;"></div>
+          <span>Segundos: Cada segundo aparece una bolita roja</span>
+        </div>
+        <div class="explanation-item">
+          <div class="color-dot" style="background: #10b981;"></div>
+          <span>Minutos: Cada 60 segundos aparece una bolita verde</span>
+        </div>
+        <div class="explanation-item">
+          <div class="color-dot" style="background: #3b82f6;"></div>
+          <span>Horas: Cada 60 minutos aparece una bolita azul</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pie común -->
+<div *ngIf="shouldShowFooter()" class="time-footer">
+  <div class="digital-compact">{{ getDigitalTime() }}</div>
+</div>
